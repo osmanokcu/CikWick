@@ -1,3 +1,4 @@
+
 using Unity.Android.Gradle;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,10 +16,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private KeyCode _jumpKey;
     [SerializeField] private float _jumpForce;
     [SerializeField] private bool _canJump;
+    [SerializeField] private float _airMultiplier;
+    [SerializeField] private float _airDrag;
     [SerializeField] private float _jumpCoolDown;
 
     [Header("Ground Check Settings")]
-    [SerializeField] private  float _playerHeight;
+    [SerializeField] private float _playerHeight;
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private float _groundDrag;
     [SerializeField] private float _slideDrag;
@@ -27,20 +30,22 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private KeyCode _slideKey;
     [SerializeField] private float _slideMultiplier;
 
-
+    private StateController _stateController; 
     private Rigidbody _playerRigidbody;
     private float _horizontalInput, _verticalInput;
     private Vector3 _movementDirection;
     private bool _isSliding;
-    
+
     private void Awake()
     {
-        _playerRigidbody=GetComponent<Rigidbody>();
+        _stateController = GetComponent<StateController>();
+        _playerRigidbody = GetComponent<Rigidbody>();
         _playerRigidbody.freezeRotation = true;
     }
     private void Update()
     {
         SetInputs();
+        SetStates();    
         SetPlayerDrag();
         LimitPlayerSpeed();
     }
@@ -50,57 +55,79 @@ public class PlayerController : MonoBehaviour
     }
     private void SetInputs()
     {
-        _horizontalInput=Input.GetAxisRaw("Horizontal");
-        _verticalInput=Input.GetAxisRaw("Vertical");
+        _horizontalInput = Input.GetAxisRaw("Horizontal");
+        _verticalInput = Input.GetAxisRaw("Vertical");
 
         if (Input.GetKey(_slideKey))
         {
             _isSliding = true;
-            Debug.Log("is sliding");
         }
         else if (Input.GetKey(_movementKey))
         {
             _isSliding = false;
-            Debug.Log("is movement");
         }
         else if (Input.GetKey(_jumpKey) && _canJump && IsGrounded())
-        {           
+        {
             //zıplama gerçekleşecek
             _canJump = false;
             SetPlayerJumping();
             Invoke(nameof(ResetJumping), _jumpCoolDown);
         }
     }
+    private void SetStates()
+    {
+        var movementDireciton = GetMovementDirection();
+        var isGrounded = IsGrounded();
+        var isSliding = IsSliding();
+        var currentState = _stateController.GetCurrentState();
+
+        var newState = currentState switch
+        {
+            _ when movementDireciton == Vector3.zero && isGrounded && !isSliding => PlayerState.Idle,
+            _ when movementDireciton != Vector3.zero && isGrounded && !isSliding => PlayerState.Move,
+            _ when movementDireciton != Vector3.zero && isGrounded && isSliding => PlayerState.Slide,
+            _ when movementDireciton == Vector3.zero && isGrounded && isSliding => PlayerState.SlideIdle,
+            _ when !_canJump && !isGrounded => PlayerState.Jump,
+            _ => currentState
+        };
+
+        if(newState != currentState)
+        {
+            _stateController.ChangeState(newState);
+        }
+
+        Debug.Log(newState);
+    }
     private void SetPlayerMovement()
     {
-        _movementDirection = _orientationTransform.forward * _verticalInput 
+        _movementDirection = _orientationTransform.forward * _verticalInput
             + _orientationTransform.right * _horizontalInput;
+        
+        float forceMultiplier = _stateController.GetCurrentState() switch
+        {
+          PlayerState.Move => 1f,
+          PlayerState.Slide => _slideMultiplier,
+          PlayerState.Jump =>_airMultiplier,
+          _ => 1f  
+        };
 
-        if (_isSliding)
-        {
-            _playerRigidbody.AddForce(_movementDirection.normalized * _movementSpeed * _slideMultiplier, ForceMode.Force);
-        }
-        else
-        {
-            _playerRigidbody.AddForce(_movementDirection.normalized * _movementSpeed, ForceMode.Force);
-        }    
+        _playerRigidbody.AddForce(_movementDirection.normalized * _movementSpeed * forceMultiplier, ForceMode.Force);
     }
     private void SetPlayerDrag()
     {
-        if (_isSliding)
+        _playerRigidbody.linearDamping =_stateController.GetCurrentState() switch
         {
-            _playerRigidbody.linearDamping = _slideDrag;
-        }
-        else
-        {
-            _playerRigidbody.linearDamping = _groundDrag;
-        }
+            PlayerState.Move => _groundDrag,
+            PlayerState.Slide => _slideDrag,
+            PlayerState.Jump => _airDrag,
+            _ => _playerRigidbody.linearDamping    
+        };
     }
     private void LimitPlayerSpeed()
     {
         Vector3 flatVelocity = new Vector3(_playerRigidbody.linearVelocity.x, 0f, _playerRigidbody.linearVelocity.z);
 
-        if(flatVelocity.magnitude > _movementSpeed)
+        if (flatVelocity.magnitude > _movementSpeed)
         {
             Vector3 limitedVelocity = flatVelocity.normalized * _movementSpeed;
             _playerRigidbody.linearVelocity = new Vector3(limitedVelocity.x, _playerRigidbody.linearVelocity.y, limitedVelocity.z);
@@ -117,6 +144,14 @@ public class PlayerController : MonoBehaviour
     }
     private bool IsGrounded()
     {
-        return Physics.Raycast(transform.position, Vector3.down,_playerHeight * 0.5f + 0.2f, _groundLayer);
+        return Physics.Raycast(transform.position, Vector3.down, _playerHeight * 0.5f + 0.2f, _groundLayer);
+    }
+    private Vector3 GetMovementDirection()
+    {
+        return _movementDirection.normalized;
+    }
+    private bool IsSliding()
+    {
+        return _isSliding;
     }
 }

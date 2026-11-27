@@ -437,7 +437,7 @@ MonoBehaviour:
   _playerTransform: {fileID: 1531396156}
   _orientationTransform: {fileID: 904662785}
   _playerVisualTransform: {fileID: 7976879740794037346}
-  _rotationSpeed: 0
+  _rotationSpeed: 7
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1074,6 +1074,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1531396156}
   - component: {fileID: 1531396155}
+  - component: {fileID: 1531396157}
   - component: {fileID: 1531396154}
   - component: {fileID: 1531396153}
   m_Layer: 0
@@ -1151,6 +1152,8 @@ MonoBehaviour:
   _jumpKey: 32
   _jumpForce: 8
   _canJump: 1
+  _airMultiplier: 0.2
+  _airDrag: 0.75
   _jumpCoolDown: 0.5
   _playerHeight: 1
   _groundLayer:
@@ -1177,6 +1180,18 @@ Transform:
   - {fileID: 7976879740794037346}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1531396157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1531396152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2907b15f24a7114f81f5276bedd1137, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StateController
 --- !u!1 &1809453147
 GameObject:
   m_ObjectHideFlags: 0
