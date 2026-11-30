@@ -1,10 +1,14 @@
 
+using System;
 using Unity.Android.Gradle;
+using Unity.VisualScripting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+    public event Action OnPlayerJumped;
+
     [Header("Referances")]
     [SerializeField] private Transform _orientationTransform;
 
@@ -64,7 +68,7 @@ public class PlayerController : MonoBehaviour
         }
         else if (Input.GetKey(_movementKey))
         {
-            _isSliding = false;
+            _isSliding = false; 
         }
         else if (Input.GetKey(_jumpKey) && _canJump && IsGrounded())
         {
@@ -135,6 +139,7 @@ public class PlayerController : MonoBehaviour
     }
     private void SetPlayerJumping()
     {
+        OnPlayerJumped?.Invoke();
         _playerRigidbody.linearVelocity = new Vector3(_playerRigidbody.linearVelocity.x, 0f, _playerRigidbody.linearVelocity.z);
         _playerRigidbody.AddForce(transform.up * _jumpForce, ForceMode.Impulse);
     }
