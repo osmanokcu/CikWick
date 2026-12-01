@@ -7,6 +7,7 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+    
     public event Action OnPlayerJumped;
 
     [Header("Referances")]

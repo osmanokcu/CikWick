@@ -2,12 +2,11 @@ using UnityEngine;
 
 public class HolyWheatCollectible : MonoBehaviour, ICollectibles
 {
+    [SerializeField] private WheatDesignSO _wheatDesignSO;
     [SerializeField] private PlayerController _playerController;
-    [SerializeField] private float _forceIncrease;
-    [SerializeField] private float _resetBoostDuraction;
     public void Collect()
     {
-        _playerController.SetJumpForce(_forceIncrease, _resetBoostDuraction);
+        _playerController.SetJumpForce(_wheatDesignSO.IncreaseDescreaseMultiplier, _wheatDesignSO.ResetBoostDuration);
         Destroy(gameObject);
     }
 }

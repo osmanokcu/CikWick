@@ -2,12 +2,11 @@ using UnityEngine;
 
 public class GoldWheatCollectible : MonoBehaviour, ICollectibles
 {
+    [SerializeField] private WheatDesignSO _wheatDesignSO;
     [SerializeField] private PlayerController _playerController;
-    [SerializeField] private float _movementIncreaseSpeed;
-    [SerializeField] private float _resetBoostDuraction;
     public void Collect()
     {
-        _playerController.SetMovementSpeed(_movementIncreaseSpeed, _resetBoostDuraction);
+        _playerController.SetMovementSpeed(_wheatDesignSO.IncreaseDescreaseMultiplier, _wheatDesignSO.ResetBoostDuration);
         Destroy(gameObject);
     }
 }
