@@ -1,0 +1,17 @@
+fileFormatVersion: 2
+guid: 8806bfc9c7f5ab04f9e65270f6af7771
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - _playerWalkingTransform: {instanceID: 0}
+  - _playerSlidingTransform: {instanceID: 0}
+  - _playerWalkingActiveSprite: {instanceID: 0}
+  - _playerWalkingPassiveSprite: {instanceID: 0}
+  - _playerSlidingActiveSprite: {instanceID: 0}
+  - _playerSlidingPassiveSprite: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
